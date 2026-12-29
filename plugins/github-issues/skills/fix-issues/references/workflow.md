@@ -98,7 +98,8 @@ The plan must show:
 - Each issue's disposition and evidence, proposed changes, and acceptance checks.
 - Fix groups, worker assignments, dependencies, intended PR/stack boundaries, and PR mode.
 - For automatic merges, the proposed repository-approved method or required queue.
-- Linked projects, automatic placement of new issues, and any grooming choices.
+- Linked projects and [proposed card moves](projects.md#mark-work-in-progress) per fix group.
+- Automatic placement of new issues and any post-merge grooming choices.
 - Current assignees and proposed additive assignments.
 - Draft closing comments and rationale for Already fixed and WONTFIX issues.
 - Existing PRs to reuse, permissions or design questions, and known blockers.
@@ -117,10 +118,12 @@ instead of pretending a branching dependency graph is one native stack. An issue
 outside the selected set is not automatically added because it is a prerequisite.
 
 Obtain explicit approval of this concrete plan. Approval covers the listed
-assignments, direct closures, development, pushes, PR creation, useful comments,
-and filing discoveries with the stated project placement rules. Honor any user
-restrictions. Only an explicit automatic merge choice authorizes merging the
-batch's new PRs. Require separate, specific authorization to change the publication
+assignments, moves to **In progress**, direct closures, development, pushes,
+PR creation, useful comments, and filing discoveries under the project placement
+rules. Honor any user restrictions. Merge the batch's new PRs only if the user
+chose an automatic mode.
+
+Require separate, specific authorization to change the publication
 state of an existing PR, enable auto-merge on it, enqueue it, or merge it.
 Preserve existing owners and repository rules. Reconfirm material scope or
 design changes and every later WONTFIX proposal before the affected mutation.
@@ -150,6 +153,8 @@ Run independent groups concurrently within the available worker limit. Serialize
 dependent layers: first verify the prerequisite worker's commits, then branch its
 dependent worker from that exact tip. Serialize shared stack and GitHub mutations.
 Keep environments local to each worktree and never share writable build artifacts.
+As each worker begins its approved fix group, the coordinator
+[marks that group's cards in progress](projects.md#mark-work-in-progress).
 
 Discover checks from CI and trusted repository guidance. Require meaningful
 regression verification, applicable lint/type/build checks, and a diff review.
@@ -295,9 +300,9 @@ disposable build artifacts; if uncertain, retain the worktree and report its pat
 Do not prune worktrees that are merely unavailable or still active.
 
 Report PR/stack links and observed merge states, direct closures and reasons, new
-issue links, project placement and grooming outcomes, validation, blockers, and
-retained worktrees. Distinguish publication from issue closure and disclose every
-selected issue without a verified resolution path.
+issue links, card moves, project placement and grooming outcomes, validation,
+blockers, and retained worktrees. Distinguish publication from issue closure
+and disclose every selected issue without a verified resolution path.
 
 For Draft or Ready to merge with linked open projects and batch PRs, make
 the final step an invitation to report the merges and request grooming. Resume

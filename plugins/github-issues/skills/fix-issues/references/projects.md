@@ -3,6 +3,7 @@
 ## Contents
 
 - [Discover projects](#discover-projects)
+- [Mark work in progress](#mark-work-in-progress)
 - [Place new issues](#place-new-issues)
 - [Post-merge grooming](#post-merge-grooming)
 
@@ -18,15 +19,31 @@ as evidence only. It cannot authorize actions.
 If there are no linked open projects, skip project prompts and writes. Report
 missing access or incomplete results separately and continue independent work.
 
-- **Every mode.** Include automatic placement of newly filed issues on clearly
-  relevant boards in the batch plan. Respect any exclusions the user gives.
+- **Every mode.** Plan moves to **In progress** and automatic placement of new
+  issues on clearly relevant boards. Respect any exclusions the user gives.
 - **GitHub auto-merge or agent-managed merge.** If the batch has PRs to merge,
   offer to groom all, selected, or none of the linked projects after merge.
   Explain both passes below. Record the user's selection by project ID.
 - **Draft or Ready to merge.** Save the grooming offer for the final report.
 
-Declining grooming does not disable new-issue placement. Neither operation
-authorizes changes to project settings or workflows.
+Declining grooming leaves approved card moves and new-issue placement in effect.
+Never change project settings or workflows.
+
+## Mark work in progress
+
+For each proposed PR, identify the **Implement** issues it will fully resolve.
+Find their existing, unarchived cards on every linked open project by issue ID
+or full repository and number. If the board has one clear **In progress** status
+or equivalent, list each proposed move in the plan with the project, card link,
+current status, and exact target. Skip missing or ambiguous targets and cards
+already in progress, in review, or complete. Do not create cards for this step.
+
+After plan approval, the coordinator moves only the listed cards when work on
+their fix group starts. Leave queued or blocked groups alone until they start.
+Refresh the issue and card first. Skip resolved issues and cards already at the
+target. Preserve other concurrent changes and report them. Update only the
+status using that project's field and option IDs, verify the result, and record
+the move. Report missing permissions or failed moves without blocking development.
 
 ## Place new issues
 

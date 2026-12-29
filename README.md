@@ -45,8 +45,9 @@ and [Claude Code plugins](https://code.claude.com/docs/en/plugins).
 The issue skill asks which issues to fix and how to publish PRs. Choose drafts,
 ready PRs, GitHub auto-merge when available, or agent-managed merging after CI.
 You approve the plan before workers start in separate worktrees. The coordinator
-adds newly filed issues to relevant GitHub Projects and can groom boards after
-merge. See the [GitHub issue workflow](plugins/github-issues/README.md).
+moves approved GitHub Project cards to **In progress** as work starts, adds new
+issues to relevant projects, and can groom boards after merge.
+See the [GitHub issue workflow](plugins/github-issues/README.md).
 
 ## Contribute
 

@@ -80,8 +80,13 @@ and explicit approval without claiming to switch the native mode.
 
 ## GitHub Projects
 
-In every PR mode, the coordinator checks linked projects when it files a new
-issue. It adds the issue to each clearly relevant backlog without asking again,
+In every PR mode, the plan lists existing issue cards that can move to
+**In progress** on each linked board with a clear matching status. After you
+approve the plan, the coordinator moves each card when work on its fix starts.
+This applies even if you decline post-merge grooming.
+
+When the coordinator files a new issue, it checks linked projects. It adds
+the issue to each clearly relevant backlog without asking again,
 preserves existing cards, and asks about uncertain matches. You can restrict
 placement in the batch plan. Adding a card leaves scheduling and priority to
 you and keeps the issue outside the current batch.

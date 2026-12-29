@@ -32,12 +32,13 @@ For a follow-up reporting merged PRs, resume the batch at
    **Ready to merge**, **GitHub auto-merge** when available, or **Agent-managed
    merge**). Honor choices supplied in the invocation.
 3. Research issues, existing fixes, and linked [projects](references/projects.md).
+   In every PR mode, include eligible moves to **In progress** in the batch plan.
    For either automatic merge mode, offer post-merge grooming during planning
    if open projects are linked. Obtain approval of the plan before any writes.
 4. Delegate development using [references/worker.md](references/worker.md). Each
-   development worker must have an exclusive worktree and branch. Coordinate PRs,
-   native stacks, issue updates, project changes, merging, and cleanup in the
-   parent session.
+   development worker must have an exclusive worktree and branch. As each fix
+   starts, move its approved cards in the parent session. Coordinate PRs, native
+   stacks, issue updates, project changes, merging, and cleanup there.
 
 ## Authorization and outcomes
 
@@ -59,7 +60,7 @@ reports the merges.
 ## References
 
 The shared workflow defines selection, evidence, approval, publication, merging, and cleanup.
-The projects reference covers new issues and grooming after verified merges.
+The projects reference covers work in progress, new issues, and post-merge grooming.
 The runtime reference defines planning and delegation for Claude Code and Codex.
 The worker reference is the common delegation contract, not a separately installed
 agent or a dependency on another skill.
