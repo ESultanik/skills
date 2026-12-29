@@ -1,7 +1,7 @@
 {
   "name": "github-issues",
   "description": "Plan and fix GitHub issue batches with isolated workers and native PR stacks",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "author": {
     "name": "Evan Sultanik"
   },

@@ -2,21 +2,16 @@
 
 ## Contents
 
-- [Select and investigate](#select-and-investigate)
+- [Choose issues and PR handling](#choose-issues-and-pr-handling)
+- [Investigate issues](#investigate-issues)
 - [Approve the batch](#approve-the-batch)
 - [Assign and develop](#assign-and-develop)
 - [Publish PRs and stacks](#publish-prs-and-stacks)
+- [Merge and monitor](#merge-and-monitor)
 - [Close issues and file discoveries](#close-issues-and-file-discoveries)
 - [Recover, clean up, and report](#recover-clean-up-and-report)
 
-## Select and investigate
-
-Start with the four selection choices in the entrypoint. Use the host's question
-tool when available. For a maximum, ask for a positive integer; it applies to all
-open issue categories. For an explicit list, accept numbers or issue URLs, resolve
-them against the canonical repository, and deduplicate them. Surface missing,
-closed, cross-repository, and PR numbers instead of silently substituting issues.
-If no issues qualify, explain the result and stop without writes.
+## Choose issues and PR handling
 
 Discover the canonical repository and default branch from the Git remotes and
 GitHub metadata. Resolve the local user's login with `gh api user --jq .login`, or
@@ -24,6 +19,34 @@ the equivalent authenticated connector. If authentication represents a service
 account, ask which human user to assign. Ask when repository identity is ambiguous.
 Use an explicit repository on every GitHub operation. Preserve the caller's branch
 and uncommitted work.
+
+Check the repository's `autoMergeAllowed`, viewer permissions, and applicable
+branch rules. Offer GitHub auto-merge only when available to this user. A required
+merge queue can support GitHub's **Merge when ready** even when the repository
+setting is off. If support is unknown, explain the limitation. Never enable a
+repository setting. If a requested mode is unavailable, ask for another choice.
+
+Ask for the issue selection and one PR mode for the batch together. Use the
+host's question tool if it supports all applicable choices, otherwise ask in
+chat. Confirm supplied choices without asking again.
+
+| Mode | What the user authorizes with the plan |
+| --- | --- |
+| Draft | Open draft PRs for maintainers. |
+| Ready to merge | Open non-draft PRs for maintainers. CI and reviews may still be pending. |
+| GitHub auto-merge | Let GitHub merge when its requirements pass, possibly immediately. |
+| Agent-managed merge | Wait for all applicable CI, including optional checks, then merge. |
+
+For a maximum, ask for a positive integer covering all open issue categories.
+For an explicit list, accept numbers or issue URLs, resolve them against the
+canonical repository, and deduplicate them. Surface missing, closed,
+cross-repository, and PR numbers instead of silently substituting issues.
+If no issues qualify, explain the result and stop without writes.
+
+## Investigate issues
+
+In every mode, follow [project discovery](projects.md#discover-projects) during
+read-only planning. Ask about grooming now only for automatic merge modes.
 
 Read every relevant open issue, including bodies, comments, and ownership, and
 fully paginate results. Do not mistake `gh issue list`'s default limit or GitHub
@@ -51,7 +74,7 @@ Give each selected issue one proposed disposition:
 | --- | --- |
 | Implement | Specific missing behavior, proposed fix, and observable acceptance criteria. |
 | Already fixed | A merged PR or commit on the default branch actually resolves the full issue. |
-| Existing open PR | The PR's current diff fully addresses the issue; verify its closing reference. |
+| Existing open PR | The current diff fully addresses the issue. Verify its closing reference. |
 | WONTFIX | An explained product or maintenance decision supported by evidence. |
 
 A mention, partial implementation, closed-unmerged PR, or reverted fix does not
@@ -73,7 +96,9 @@ The plan must show:
 
 - Canonical repository, default-branch baseline, authenticated user, and exact issue set.
 - Each issue's disposition and evidence, proposed changes, and acceptance checks.
-- Fix groups, worker assignments, dependencies, and intended PR/stack boundaries.
+- Fix groups, worker assignments, dependencies, intended PR/stack boundaries, and PR mode.
+- For automatic merges, the proposed repository-approved method or required queue.
+- Linked projects, automatic placement of new issues, and any grooming choices.
 - Current assignees and proposed additive assignments.
 - Draft closing comments and rationale for Already fixed and WONTFIX issues.
 - Existing PRs to reuse, permissions or design questions, and known blockers.
@@ -93,8 +118,11 @@ outside the selected set is not automatically added because it is a prerequisite
 
 Obtain explicit approval of this concrete plan. Approval covers the listed
 assignments, direct closures, development, pushes, PR creation, useful comments,
-and filing discoveries. It does not authorize merging, changing existing owners,
-expanding the batch, or bypassing repository rules. Reconfirm material scope or
+and filing discoveries with the stated project placement rules. Honor any user
+restrictions. Only an explicit automatic merge choice authorizes merging the
+batch's new PRs. Require separate, specific authorization to change the publication
+state of an existing PR, enable auto-merge on it, enqueue it, or merge it.
+Preserve existing owners and repository rules. Reconfirm material scope or
 design changes and every later WONTFIX proposal before the affected mutation.
 
 ## Assign and develop
@@ -108,9 +136,10 @@ using `gh issue edit NUMBER --repo OWNER/REPO --add-assignee LOGIN` or an equiva
 connector operation. If assignment fails, resolve or report it; do not claim success.
 
 Keep a local progress record in host task state with selection, approvals, base
-SHAs, issue groups, worker IDs, branch/worktree paths, PR URLs, direct closures,
-findings, and blockers. Preserve it across compaction and reconcile it with actual
-GitHub and Git state before resuming.
+SHAs, issue groups, worker IDs, branch/worktree paths, PR URLs, reviewed heads,
+merge mode and progress, direct closures, findings, project selections, card
+changes, and blockers. Preserve it across compaction and reconcile it with
+actual GitHub and Git state before resuming.
 
 Use the runtime reference to give each development worker its own worktree and
 branch. Supply the worker contract, approved issue material, acceptance criteria,
@@ -146,6 +175,11 @@ overwrite existing PR descriptions: re-read and preserve existing content when
 adding a missing reference. Comment on an issue when this adds useful progress,
 dependency, or resolution information; do not repeat links already present.
 
+Use `gh pr create --draft` or its equivalent for Draft and create non-draft PRs
+for the other modes. Verify each PR's draft state after publication and linking.
+Draft and Ready to merge both leave merging to maintainers. Never enable
+auto-merge, enqueue, or merge in either mode.
+
 Independent PRs target the default branch. Dependent PRs target the preceding
 layer's branch. Wait until the full chain is verified before publication, then
 use GitHub's official extension to create native stack membership:
@@ -165,16 +199,54 @@ succeeds, record the actual PRs and reconcile before retrying.
 
 Put `Fixes #NUMBER` in each fix's commit message as well as `Closes #NUMBER` in
 its PR description. GitHub ignores ordinary PR-body closing keywords when the PR
-targets a non-default branch. Explain in stacked PRs that maintainers must preserve
-the closing reference in squash messages or verify closure after landing. Never
-claim an issue is closed just because a stacked PR contains the keyword.
+targets a non-default branch. Preserve closing references in squash messages
+when possible and verify closure after landing. Explain this to maintainers
+for manual merges. Do not rewrite published shared history to repair a stack.
 
-Leave merging to maintainers. Do not enable auto-merge, enqueue PRs for merge, or
-run PR/stack merge commands. Do not rewrite published shared history to repair a
-stack; coordinate an approved update if the published chain needs restructuring.
+See [GitHub's stack commands][stack] and [linking PRs to issues][issues].
 
-See [GitHub's stack command behavior](https://github.com/github/gh-stack/blob/main/skills/gh-stack/references/commands.md)
-and [issue closing rules](https://docs.github.com/en/issues/tracking-your-work-with-issues/using-issues/linking-a-pull-request-to-an-issue).
+[stack]: https://github.com/github/gh-stack/blob/main/skills/gh-stack/references/commands.md
+[issues]: https://docs.github.com/en/issues/tracking-your-work-with-issues/using-issues
+
+## Merge and monitor
+
+Only the coordinator acts on the approved automatic mode. Recheck the repository,
+base, open non-draft state, reviewed head SHA, and permissions immediately before
+each operation. Pause if the head or base changed since review. Use the approved
+merge method or the required queue. Supply `--match-head-commit SHA` or
+`expectedHeadOid` where supported. Never bypass protections or switch modes on failure.
+
+For a native stack, verify the trunk, linear history, membership, bases, and
+reviewed heads of every layer before acting. A merge can include all layers below
+the selected PR. Target the top of the approved group only when every included
+layer is authorized. Pause on unexpected members, changed heads, or partial
+publication. Use a stack-aware operation, never merge into an intermediate branch.
+
+- **GitHub auto-merge.** Recheck PR eligibility. Enable native auto-merge while
+  requirements are pending. For stacks, check `viewerCanEnableAutoMerge(includeStack: true)`
+  and use `enablePullRequestAutoMerge` with `includeStack: true`. If already
+  eligible, merge or enqueue immediately under GitHub's rules. Confirm the result.
+  When grooming is selected, monitor through the actual merge.
+- **Agent-managed merge.** Watch checks on each reviewed head, including optional
+  CI. Allow time for expected checks to start. Missing CI, failed or canceled
+  checks, conflicts, or an outstanding human decision block merging. Once all
+  applicable checks pass and required reviews and other rules are satisfied,
+  recheck the head, then merge or join the required queue. For a stack, pass
+  the verified stack number and approved method to `gh stack merge`.
+
+For agent-managed merging or approved grooming, follow active CI and queue
+progress in this session until merged or blocked. If interrupted, blocked,
+removed from the queue, or auto-merge is disabled, report the current state
+and what remains. Reconcile before resuming. Do not claim ongoing agent monitoring
+after the session ends. Distinguish auto-merge enabled, queued, closed without
+merge, and merged. Verify each PR's merge and issue closure independently.
+Run [approved grooming](projects.md#post-merge-grooming) for verified merges only.
+
+See [merge options][merges],
+[stack rules](https://docs.github.com/en/pull-requests/reference/stacked-pull-requests),
+and [pull request operations](https://docs.github.com/en/graphql/reference/pulls).
+
+[merges]: https://docs.github.com/en/pull-requests/how-tos/merge-and-close-pull-requests
 
 ## Close issues and file discoveries
 
@@ -199,8 +271,9 @@ completed issue recurs after its verified fix, file a linked regression with the
 current reproduction and evidence of recurrence; do not silently reopen the old
 issue. A closed WONTFIX or unresolved report is not a new finding merely because
 it remains reproducible. Record successful issue URLs before retrying any failed
-assignment or comment. Keep discoveries outside the batch unless the user approves
-adding them.
+assignment or comment. For each issue filed during the run, including regression
+reports, immediately [evaluate project placement](projects.md#place-new-issues).
+Keep discoveries outside the implementation batch unless the user approves adding them.
 
 ## Recover, clean up, and report
 
@@ -215,13 +288,17 @@ worktree for staged, unstaged, untracked, and useful ignored files. Have workers
 preserve intended work in commits on their own branches, excluding secrets and
 generated artifacts. Verify expected commits exist and successful pushes match
 remote branch tips before removing worktrees with `git worktree remove PATH`.
+If GitHub deleted a merged branch, verify the recorded head against the merged PR.
 Preserve local branches backing open PRs or unpublished work. Never force removal
 or delete another session's worktrees, locks, or branches. Remove only known,
 disposable build artifacts; if uncertain, retain the worktree and report its path.
 Do not prune worktrees that are merely unavailable or still active.
 
-Finish with PR/stack links, direct closures and reasons, newly filed issue links,
-validation results, genuine blockers, and any retained worktree paths. Issues with
-PR closing references need no separate pending report. Distinguish completed
-publication from actual issue closure, and disclose every selected issue without
-a verified resolution path.
+Report PR/stack links and observed merge states, direct closures and reasons, new
+issue links, project placement and grooming outcomes, validation, blockers, and
+retained worktrees. Distinguish publication from issue closure and disclose every
+selected issue without a verified resolution path.
+
+For Draft or Ready to merge with linked open projects and batch PRs, make
+the final step an invitation to report the merges and request grooming. Resume
+at [post-merge grooming](projects.md#post-merge-grooming) when the user returns.

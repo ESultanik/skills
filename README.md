@@ -42,11 +42,11 @@ and [Claude Code plugins](https://code.claude.com/docs/en/plugins).
 | Translate | `/interslavic:translate Hello` | `$interslavic:translate Hello` |
 | Look up words | `/interslavic:lookup water` | `$interslavic:lookup water` |
 
-The issue skill asks you to select all bugs, all issues, a maximum by priority, or
-explicit issue numbers. It researches and plans before asking you to approve
-changes. Development uses subagents in separate worktrees; PRs remain for
-maintainers to merge. Read the [GitHub issue workflow](plugins/github-issues/README.md)
-for prerequisites, ownership confirmation, closure rules, and native stacks.
+The issue skill asks which issues to fix and how to publish PRs. Choose drafts,
+ready PRs, GitHub auto-merge when available, or agent-managed merging after CI.
+You approve the plan before workers start in separate worktrees. The coordinator
+adds newly filed issues to relevant GitHub Projects and can groom boards after
+merge. See the [GitHub issue workflow](plugins/github-issues/README.md).
 
 ## Contribute
 

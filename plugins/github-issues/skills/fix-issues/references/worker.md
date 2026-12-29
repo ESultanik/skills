@@ -41,8 +41,8 @@ when blocked, excluding generated artifacts and secrets.
 
 Return independent pre-existing bugs or unrelated improvements with evidence;
 do not silently implement them. The coordinator deduplicates and files findings.
-Do not push, open/edit PRs, assign/comment/close/file issues, merge, or change
-another worker's branches.
+Do not push, open/edit PRs, assign/comment/close/file issues, change projects,
+enable auto-merge, enqueue or merge PRs, or change another worker's branches.
 Do not stash, rewrite published history, change shared Git configuration or hooks,
 delete locks, run shared maintenance, or clean up your own active worktree.
 

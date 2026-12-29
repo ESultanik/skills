@@ -1,8 +1,9 @@
 # GitHub issue batches
 
 Plan and fix batches of GitHub issues in Claude Code or Codex, using subagents in
-exclusive Git worktrees. Independent fixes can run concurrently; dependent fixes
-become native GitHub stacked PRs. Maintainers merge the resulting PRs.
+exclusive Git worktrees. Independent fixes can run concurrently. Dependent fixes
+become native GitHub stacked PRs. You choose how PRs merge and whether to groom
+linked GitHub Projects afterward.
 
 ## Prerequisites
 
@@ -12,10 +13,13 @@ become native GitHub stacked PRs. Maintainers merge the resulting PRs.
   normal development tools.
 - The official `github/gh-stack` extension and direct feature-branch push access
   for dependent PRs. Native stacks require all branches in the same repository.
+- For automatic merges, permission to merge under the repository's rules.
+  Project discovery requires read access and card changes require write access.
 
 The skill reports missing prerequisites without weakening permissions or silently
 substituting ordinary PR chains. It does not automatically install extensions or
-change repository settings. See [GitHub's stacking documentation](https://github.com/github/gh-stack).
+change repository settings. See
+[GitHub's stacking documentation](https://github.com/github/gh-stack).
 
 ## Install and invoke
 
@@ -35,39 +39,73 @@ codex plugin add github-issues@esultanik-skills
 ```
 
 Then invoke `$github-issues:fix-issues` or select it from `/skills`. You can include
-the selection, such as `$github-issues:fix-issues Address issues #12, #18, and #25`.
+your choices in the request, for example
+`$github-issues:fix-issues Fix #12 and #18 and open draft PRs`.
 
 ## Selection and planning
 
-The skill asks you to choose:
+Choose which issues to consider.
 
-- **All bugs:** classify issues using behavior, discussion, and code rather than labels.
-- **All issues:** consider the complete open backlog.
-- **A maximum:** select up to that many open issues by assessed priority.
-- **Issue numbers:** address the explicit list you provide.
+- **All bugs** identified from behavior, discussion, and code.
+- **All issues** in the open backlog.
+- **A maximum** number of open issues selected by priority.
+- **Issue numbers** from an explicit list you provide.
 
-It checks for existing merged or open PRs before proposing work. The plan includes
+At the same time, choose how to publish the batch's PRs.
+
+| Choice | What happens |
+| --- | --- |
+| Draft | Maintainers decide when to mark PRs ready and merge them. |
+| Ready to merge | Maintainers receive non-draft PRs. CI or reviews may still be pending. |
+| GitHub auto-merge | GitHub merges when its requirements pass, possibly immediately. |
+| Agent-managed merge | The agent merges after required and optional CI checks pass. |
+
+The skill offers GitHub auto-merge when the repository and your access permit
+it. Both automatic modes respect required reviews, branch protections, and merge
+queues. Existing PRs need separate authorization for automatic merging.
+The coordinator follows active checks and queue progress for agent-managed
+merges or requested grooming until the work finishes or needs intervention.
+If interrupted, resume the conversation to continue monitoring.
+
+The coordinator checks for merged or open PRs before proposing work. The plan includes
 evidence, acceptance checks, ownership, dependencies, and proposed direct closures.
 You approve the concrete plan before changes begin. Issues assigned to another
-user require explicit confirmation, including issues where you are a co-assignee;
-existing assignees are preserved when you are added.
+user require explicit confirmation, including issues where you are a co-assignee.
+The coordinator preserves existing assignees when adding you.
 
 Claude Code enters native Plan mode when available. In Codex, you can invoke the
-skill from `/plan`; implementation waits for the client to exit Plan mode. When
+skill from `/plan`. Implementation waits for the client to exit Plan mode. When
 agent-callable mode controls are unavailable, the skill uses read-only planning
 and explicit approval without claiming to switch the native mode.
+
+## GitHub Projects
+
+In every PR mode, the coordinator checks linked projects when it files a new
+issue. It adds the issue to each clearly relevant backlog without asking again,
+preserves existing cards, and asks about uncertain matches. You can restrict
+placement in the batch plan. Adding a card leaves scheduling and priority to
+you and keeps the issue outside the current batch.
+
+For automatic merges, the coordinator offers to groom all or selected boards
+during planning. For drafts and ready PRs, the final report invites you to
+return after merging. For example, say “PRs #31 and #32 merged. Please groom
+the release board.” You can decline grooming and still use new-issue placement.
+
+After verifying merges, the coordinator updates existing cards for merged PRs
+and related issues, including issues outside the batch. It reports missing cards.
+It also reviews every remaining card for missed connections and stale statuses,
+then asks before changing any of those cards.
 
 ## Results and closure
 
 Workers implement and check approved fixes in their own worktrees. The coordinator
 reviews their output, opens PRs with closing references, and creates native stacks
-where fixes depend on one another. It leaves merging to maintainers and does not
-enable auto-merge. For stacked PR squash merges, retain closing references in the
-resulting commit messages or verify issue closure after landing.
+where fixes depend on one another. For stacked PR squash merges, retain closing
+references in the resulting commit messages or verify issue closure after landing.
 
 Verified fixes already on the default branch can be closed with a resolving
 PR/commit comment. WONTFIX proposals are closed as "not planned" only when approved
-in the plan; later proposals require new approval. Existing open PRs leave issues
+in the plan. Later proposals require new approval. Existing open PRs leave issues
 open until merge, with comments added where useful.
 
 New bugs and concrete improvements are shown to you, deduplicated, filed, and
